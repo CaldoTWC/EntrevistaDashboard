@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Observatorio Demográfico · Esperanza de Vida</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+        <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+        <link
+            href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.default.min.css"
+            rel="stylesheet"
+        />
+        <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+
+        <link
+            href="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.css"
+            rel="stylesheet"
+        />
+        <script src="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.js"></script>
+
+        <!-- Datos generados por script.py a partir del CSV de Our World in Data -->
+        <script src="Datos/data.js"></script>
+
+        <style>
+            :root {
+                --ink: #12201d;
+                --paper: #f5f4ef;
+                --paper-raised: #ffffff;
+                --teal: #0f6f63;
+                --teal-deep: #0a4b43;
+                --teal-tint: #e3efec;
+                --amber: #b5541f;
+                --amber-tint: #f6e9e0;
+                --line: #dfdccf;
+                --muted: #6b7364;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                font-family: "Inter", sans-serif;
+                background-color: var(--paper);
+                color: var(--ink);
+            }
+            .font-display {
+                font-family: "Fraunces", serif;
+            }
+            .eyebrow {
+                font-family: "Inter", sans-serif;
+                font-size: 0.68rem;
+                font-weight: 700;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: var(--muted);
+            }
+            .card {
+                background: var(--paper-raised);
+                border: 1px solid var(--line);
+                border-radius: 14px;
+            }
+            .hairline {
+                border-color: var(--line);
+            }
+            .num-tabular {
+                font-variant-numeric: tabular-nums;
+            }
+
+            /* Chips de continente */
+            .chip {
+                font-size: 0.75rem;
+                font-weight: 600;
+                padding: 0.4rem 0.85rem;
+                border-radius: 999px;
+                border: 1px solid var(--line);
+                background: var(--paper-raised);
+                color: var(--muted);
+                cursor: pointer;
+                transition: all 0.15s ease;
+                white-space: nowrap;
+            }
+            .chip:hover {
+                border-color: var(--teal);
+                color: var(--teal-deep);
+            }
+            .chip.active {
+                background: var(--teal);
+                border-color: var(--teal);
+                color: white;
+            }
+
+            /* Slider de año único */
+            input[type="range"].year-slider {
+                -webkit-appearance: none;
+                width: 100%;
+                height: 4px;
+                border-radius: 999px;
+                background: var(--line);
+                outline: none;
+            }
+            input[type="range"].year-slider::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                background: var(--teal);
+                border: 3px solid white;
+                box-shadow: 0 0 0 1px var(--teal);
+                cursor: pointer;
+                margin-top: -7px;
+            }
+            input[type="range"].year-slider::-moz-range-thumb {
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                background: var(--teal);
+                border: 3px solid white;
+                box-shadow: 0 0 0 1px var(--teal);
+                cursor: pointer;
+            }
+
+            /* noUiSlider theming */
+            .noUi-target {
+                background: var(--line);
+                border: none;
+                box-shadow: none;
+                height: 4px;
+            }
+            .noUi-connect {
+                background: var(--teal);
+            }
+            .noUi-handle {
+                width: 16px !important;
+                height: 16px !important;
+                border-radius: 50%;
+                background: var(--teal);
+                border: 3px solid white;
+                box-shadow: 0 0 0 1px var(--teal);
+                top: -6px !important;
+                right: -8px !important;
+            }
+            .noUi-handle::before,
+            .noUi-handle::after {
+                display: none;
+            }
+            .noUi-tooltip {
+                font-family: "Inter", sans-serif;
+                font-size: 0.7rem;
+                font-weight: 700;
+                padding: 2px 6px;
+                border-radius: 6px;
+                border: none;
+                background: var(--ink);
+                color: white;
+            }
+
+            /* Tom Select theming */
+            .ts-wrapper.multi .ts-control {
+                background: var(--paper-raised);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 6px 8px;
+            }
+            .ts-wrapper.single .ts-control {
+                background: var(--paper-raised);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+            }
+            .ts-control input {
+                font-family: "Inter", sans-serif;
+            }
+            .ts-wrapper .item {
+                background: var(--teal-tint) !important;
+                color: var(--teal-deep) !important;
+                border: none !important;
+                font-weight: 600;
+                font-size: 0.8rem;
+                border-radius: 6px;
+            }
+            .ts-dropdown {
+                font-family: "Inter", sans-serif;
+                border-color: var(--line);
+                border-radius: 10px;
+                overflow: hidden;
+            }
+            .ts-dropdown .active {
+                background: var(--teal-tint);
+                color: var(--teal-deep);
+            }
+
+            .rank-row:hover {
+                background: var(--teal-tint);
+            }
+            th.sortable {
+                cursor: pointer;
+                user-select: none;
+            }
+            th.sortable:hover {
+                color: var(--teal-deep);
+            }
+            .sort-arrow {
+                opacity: 0.35;
+                font-size: 0.65rem;
+            }
+            .sort-arrow.active {
+                opacity: 1;
+                color: var(--teal);
+            }
+
+            ::-webkit-scrollbar {
+                height: 8px;
+                width: 8px;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: var(--line);
+                border-radius: 999px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-10 space-y-6">
+            <!-- ============ HERO ============ -->
+            <header class="card p-7 md:p-10 relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="eyebrow mb-3">
+                        Observatorio Demográfico &middot; Our World in Data
+                    </p>
+                    <div
+                        class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6"
+                    >
+                        <div>
+                            <h1
+                                class="font-display font-semibold text-4xl md:text-5xl tracking-tight leading-none"
+                                style="color: var(--teal-deep)"
+                            >
+                                <span id="hero-value" class="num-tabular"
+                                    >--</span
+                                >
+                                <span
+                                    class="text-2xl md:text-3xl font-normal text-slate-400"
+                                    >años</span
+                                >
+                            </h1>
+                            <p class="mt-3 text-[15px] text-slate-600 max-w-md">
+                                Esperanza de vida promedio mundial al nacer en
+                                <span id="hero-year" class="font-semibold"
+                                    >--</span
+                                >. Explora
+                                <span id="hero-country-count" class="font-semibold">--</span>
+                                países y territorios desde 1950 hasta 2023.
+                            </p>
+                        </div>
+                        <div class="w-full lg:w-80 h-24 shrink-0">
+                            <canvas id="heroSpark"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ============ FILTROS GLOBALES ============ -->
+            <section class="card p-5 md:p-6 space-y-4">
+                <div
+                    class="flex flex-col md:flex-row md:items-center gap-4 md:gap-8"
+                >
+                    <div class="w-full md:w-2/3">
+                        <div class="flex items-baseline justify-between mb-2">
+                            <label class="eyebrow" for="yearInput"
+                                >Año de corte</label
+                            >
+                            <input
+                                type="number"
+                                id="yearInput"
+                                class="font-display font-semibold text-lg num-tabular text-right bg-transparent w-20 rounded-md border border-transparent hover:border-line focus:outline-none focus:ring-2 px-1"
+                                style="color: var(--teal-deep); --tw-ring-color: var(--teal)"
+                            />
+                        </div>
+                        <input
+                            type="range"
+                            id="yearSlider"
+                            class="year-slider"
+                        />
+                        <div
+                            class="flex justify-between text-[11px] text-slate-400 mt-1 num-tabular"
+                        >
+                            <span id="yearMinLbl"></span>
+                            <span id="yearMaxLbl"></span>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/3">
+                        <label class="eyebrow block mb-2"
+                            >Filtrar por continente</label
+                        >
+                        <div id="continentChips" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 border-t hairline pt-3">
+                    Este año y continente controlan los KPIs, la barra
+                    comparativa, el mapa y el ranking de abajo. El rango de
+                    años de las gráficas de evolución se ajusta por
+                    separado, con el control debajo de cada una.
+                </p>
+            </section>
+
+            <!-- ============ PANORAMA CONTINENTAL ============ -->
+            <section class="card p-6 md:p-8">
+                <div class="flex items-baseline justify-between mb-6">
+                    <h2 class="font-display font-semibold text-xl">
+                        Panorama continental
+                    </h2>
+                    <span class="eyebrow" id="lbl-year-1"></span>
+                </div>
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <!-- KPIs -->
+                    <div class="w-full lg:w-1/4 grid grid-cols-2 lg:grid-cols-1 gap-4">
+                        <div
+                            class="p-4 rounded-xl"
+                            style="background: var(--teal-tint)"
+                        >
+                            <p
+                                class="eyebrow"
+                                style="color: var(--teal-deep)"
+                            >
+                                Promedio mundial
+                            </p>
+                            <p
+                                class="text-2xl font-display font-semibold mt-1 num-tabular"
+                                id="kpi-world"
+                                style="color: var(--teal-deep)"
+                            >
+                                --
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border hairline">
+                            <p class="eyebrow" id="kpi-max-name">
+                                Continente líder
+                            </p>
+                            <p
+                                class="text-2xl font-display font-semibold mt-1 num-tabular"
+                                id="kpi-max-val"
+                            >
+                                --
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border hairline">
+                            <p class="eyebrow">País con mayor esperanza</p>
+                            <p
+                                class="text-lg font-display font-semibold mt-1 leading-tight"
+                                id="kpi-top-country"
+                            >
+                                --
+                            </p>
+                            <p
+                                class="text-sm font-semibold num-tabular"
+                                style="color: var(--teal)"
+                                id="kpi-top-country-val"
+                            >
+                                --
+                            </p>
+                        </div>
+                        <div
+                            class="p-4 rounded-xl"
+                            style="background: var(--amber-tint)"
+                        >
+                            <p class="eyebrow" style="color: var(--amber)">
+                                País con menor esperanza
+                            </p>
+                            <p
+                                class="text-lg font-display font-semibold mt-1 leading-tight"
+                                id="kpi-bottom-country"
+                            >
+                                --
+                            </p>
+                            <p
+                                class="text-sm font-semibold num-tabular"
+                                style="color: var(--amber)"
+                                id="kpi-bottom-country-val"
+                            >
+                                --
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Gráficas -->
+                    <div class="w-full lg:w-3/4 space-y-8">
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-700 mb-3">
+                                Comparativa regional
+                                <span class="lbl-year eyebrow"></span>
+                            </h3>
+                            <div class="relative h-56">
+                                <canvas id="barChart"></canvas>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-sm font-semibold text-slate-700">
+                                    Evolución histórica por continente
+                                </h3>
+                                <span
+                                    id="continentRangeLbl"
+                                    class="eyebrow num-tabular"
+                                ></span>
+                            </div>
+                            <div class="relative h-64">
+                                <canvas id="continentLineChart"></canvas>
+                            </div>
+                            <div class="mt-5 px-1" id="continentRangeSlider"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ EXPLORADOR DE PAÍSES ============ -->
+            <section class="card p-6 md:p-8">
+                <div class="flex items-baseline justify-between mb-6">
+                    <h2 class="font-display font-semibold text-xl">
+                        Explorador de países
+                    </h2>
+                    <span class="eyebrow" id="lbl-year-2"></span>
+                </div>
+                <div class="flex flex-col lg:flex-row gap-8">
+                    <div class="w-full lg:w-1/4 space-y-5">
+                        <div>
+                            <label class="eyebrow block mb-2"
+                                >Comparar países (máx. 5)</label
+                            >
+                            <select id="compareSelector" multiple></select>
+                            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                                La comparativa siempre incluye el promedio
+                                mundial como referencia general.
+                            </p>
+                        </div>
+                        <div
+                            class="p-4 rounded-xl border hairline"
+                            style="background: var(--teal-tint)"
+                        >
+                            <p
+                                class="eyebrow"
+                                style="color: var(--teal-deep)"
+                            >
+                                Promedio mundial
+                                <span class="lbl-year"></span>
+                            </p>
+                            <p
+                                class="text-2xl font-display font-semibold mt-1 num-tabular"
+                                id="kpi-world-2"
+                                style="color: var(--teal-deep)"
+                            >
+                                --
+                            </p>
+                            <p class="text-xs text-slate-500 mt-1">
+                                Filtro de continente:
+                                <span
+                                    id="mapContinentLbl"
+                                    class="font-semibold"
+                                    style="color: var(--teal-deep)"
+                                    >Todos</span
+                                >
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="w-full lg:w-3/4 space-y-6">
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-700 mb-2">
+                                Mapa de distribución global
+                                <span class="lbl-year eyebrow"></span>
+                            </h3>
+                            <div
+                                id="mapDiv"
+                                class="w-full h-[360px] rounded-xl overflow-hidden border hairline"
+                            ></div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-sm font-semibold text-slate-700">
+                                    Comparativa de evolución
+                                </h3>
+                                <span
+                                    id="compareRangeLbl"
+                                    class="eyebrow num-tabular"
+                                ></span>
+                            </div>
+                            <div class="relative h-64">
+                                <canvas id="countryLineChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ RANKING GLOBAL ============ -->
+            <section class="card p-6 md:p-8">
+                <div
+                    class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5"
+                >
+                    <div>
+                        <h2 class="font-display font-semibold text-xl">
+                            Ranking global
+                        </h2>
+                        <span class="eyebrow" id="lbl-year-3"></span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <input
+                            id="rankSearch"
+                            type="text"
+                            placeholder="Buscar país..."
+                            class="text-sm border hairline rounded-lg px-3 py-2 bg-white w-44 focus:outline-none focus:ring-2"
+                            style="--tw-ring-color: var(--teal)"
+                        />
+                        <select
+                            id="rankLimit"
+                            class="text-sm border hairline rounded-lg px-3 py-2 bg-white focus:outline-none"
+                        >
+                            <option value="10">Top 10</option>
+                            <option value="25">Top 25</option>
+                            <option value="50">Top 50</option>
+                            <option value="99999">Todos</option>
+                        </select>
+                        <button
+                            id="rankOrderBtn"
+                            class="text-sm font-semibold border hairline rounded-lg px-3 py-2 bg-white"
+                            style="color: var(--teal-deep)"
+                        >
+                            ▼ Mayor a menor
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-left border-b-2 hairline">
+                                <th class="py-2 pr-2 font-semibold text-slate-500 w-10">#</th>
+                                <th class="py-2 pr-2 font-semibold text-slate-500">País</th>
+                                <th class="py-2 pr-2 font-semibold text-slate-500">Continente</th>
+                                <th class="py-2 pr-2 font-semibold text-slate-500 sortable text-right" id="th-value">
+                                    Esperanza de vida
+                                    <span class="sort-arrow active">▼</span>
+                                </th>
+                                <th class="py-2 pl-2 font-semibold text-slate-500">
+                                    vs. mundo
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="rankTableBody"></tbody>
+                    </table>
+                    <p id="rankEmpty" class="hidden text-center text-slate-400 py-8 text-sm">
+                        No se encontraron países con ese filtro.
+                    </p>
+                </div>
+            </section>
+
+            <footer class="text-center text-xs text-slate-400 py-4 space-y-1">
+                <p>
+                    Fuente: Our World in Data — Life Expectancy · Cobertura
+                    completa de <span id="footer-meta"></span>
+                </p>
+                <p class="font-semibold text-slate-500">
+                    Autor del Dashboard: Salazar García Aldo Emmanuel
+                </p>
+            </footer>
+        </div>
+
+        <script>
+            // ==================================================
+            // ESTADO GLOBAL
+            // ==================================================
+            const REGIONS = ["Americas", "Europe", "Africa", "Asia", "Oceania"];
+            const REGION_COLORS = {
+                Americas: "#2563eb",
+                Europe: "#7c3aed",
+                Africa: "#dc2626",
+                Asia: "#0f6f63",
+                Oceania: "#b5541f",
+            };
+            const CONTINENTS = ["Americas", "Europe", "Africa", "Asia", "Oceania"];
+
+            const META = appData.meta;
+            const YEAR_MIN = META.ano_cobertura_min; // 1950
+            const YEAR_MAX = META.ano_cobertura_max; // 2023
+
+            let charts = {};
+            let state = {
+                year: YEAR_MAX,
+                continent: "Todos",
+                trendRange: [YEAR_MIN, YEAR_MAX], // continente evolución
+                compareRange: [YEAR_MIN, YEAR_MAX], // comparativa países
+                rankOrderDesc: true,
+                rankSearch: "",
+                rankLimit: 10,
+            };
+
+            // Mapa rápido nombre -> {continente, iso2}
+            const paisInfo = {};
+            appData.lista_paises.forEach((p) => {
+                paisInfo[p.nombre] = p;
+            });
+
+            function flagEmoji(iso2) {
+                if (!iso2 || iso2.length !== 2) return "🏳️";
+                return String.fromCodePoint(
+                    ...iso2
+                        .toUpperCase()
+                        .split("")
+                        .map((c) => 127397 + c.charCodeAt(0)),
+                );
+            }
+
+            const allYearsAsc = appData.datos_regionales
+                .map((d) => d.Year)
+                .sort((a, b) => a - b);
+
+            // ==================================================
+            // SELECTORES: AÑO, CONTINENTE
+            // ==================================================
+            const yearSlider = document.getElementById("yearSlider");
+            const yearInput = document.getElementById("yearInput");
+            yearSlider.min = YEAR_MIN;
+            yearSlider.max = YEAR_MAX;
+            yearSlider.value = YEAR_MAX;
+            yearInput.min = YEAR_MIN;
+            yearInput.max = YEAR_MAX;
+            yearInput.value = YEAR_MAX;
+            document.getElementById("yearMinLbl").innerText = YEAR_MIN;
+            document.getElementById("yearMaxLbl").innerText = YEAR_MAX;
+
+            function setYear(y) {
+                y = Math.round(Number(y));
+                if (Number.isNaN(y)) return;
+                y = Math.min(YEAR_MAX, Math.max(YEAR_MIN, y));
+                state.year = y;
+                yearSlider.value = y;
+                yearInput.value = y;
+                updateDashboard();
+            }
+            document.getElementById("footer-meta").innerText =
+                `${META.total_paises} países, ${YEAR_MIN}–${YEAR_MAX}`;
+
+            const chipsWrap = document.getElementById("continentChips");
+            ["Todos", ...CONTINENTS].forEach((c) => {
+                const chip = document.createElement("button");
+                chip.className = "chip" + (c === "Todos" ? " active" : "");
+                chip.dataset.continent = c;
+                chip.innerText = c === "Todos" ? "Todos" : c;
+                chip.addEventListener("click", () => {
+                    state.continent = c;
+                    document
+                        .querySelectorAll(".chip")
+                        .forEach((el) => el.classList.remove("active"));
+                    chip.classList.add("active");
+                    updateDashboard();
+                });
+                chipsWrap.appendChild(chip);
+            });
+
+            // ==================================================
+            // TOM SELECT: comparador de países
+            // ==================================================
+            const compareSelectEl = document.getElementById("compareSelector");
+            const DEFAULT_COMPARE = ["Mexico", "United States", "Japan"];
+            appData.lista_paises.forEach((p) => {
+                const opt = new Option(`${flagEmoji(p.iso2)}  ${p.nombre}`, p.nombre);
+                if (DEFAULT_COMPARE.includes(p.nombre)) opt.selected = true;
+                compareSelectEl.add(opt);
+            });
+            const tsCompare = new TomSelect(compareSelectEl, {
+                maxItems: 5,
+                maxOptions: 400,
+                plugins: ["remove_button"],
+                onChange: () => updateCompareChart(),
+            });
+
+            // ==================================================
+            // SLIDERS DE RANGO (noUiSlider)
+            // ==================================================
+            const trendSliderEl = document.getElementById("continentRangeSlider");
+            noUiSlider.create(trendSliderEl, {
+                start: [YEAR_MIN, YEAR_MAX],
+                connect: true,
+                step: 1,
+                range: { min: 1770, max: YEAR_MAX },
+                tooltips: [true, true],
+                format: {
+                    to: (v) => Math.round(v),
+                    from: (v) => Number(v),
+                },
+            });
+            trendSliderEl.noUiSlider.on("update", (values) => {
+                state.trendRange = values.map(Number);
+                document.getElementById("continentRangeLbl").innerText =
+                    `${values[0]}–${values[1]}`;
+                updateContinentTrendChart();
+            });
+
+            const compareSliderEl = document.getElementById("mapDiv"); // placeholder replaced below
+            const compareRangeContainer = document.createElement("div");
+            compareRangeContainer.className = "mt-5 px-1";
+            document
+                .getElementById("countryLineChart")
+                .closest("div").after(compareRangeContainer);
+            noUiSlider.create(compareRangeContainer, {
+                start: [YEAR_MIN, YEAR_MAX],
+                connect: true,
+                step: 1,
+                range: { min: YEAR_MIN, max: YEAR_MAX },
+                tooltips: [true, true],
+                format: {
+                    to: (v) => Math.round(v),
+                    from: (v) => Number(v),
+                },
+            });
+            compareRangeContainer.noUiSlider.on("update", (values) => {
+                state.compareRange = values.map(Number);
+                document.getElementById("compareRangeLbl").innerText =
+                    `${values[0]}–${values[1]}`;
+                updateCompareChart();
+            });
+
+            // ==================================================
+            // HERO
+            // ==================================================
+            function renderHero() {
+                const dataYear = appData.datos_regionales.find(
+                    (d) => d.Year == state.year,
+                );
+                document.getElementById("hero-value").innerText = dataYear
+                    ? dataYear.World.toFixed(1)
+                    : "--";
+                document.getElementById("hero-year").innerText = state.year;
+                document.getElementById("hero-country-count").innerText =
+                    META.total_paises;
+
+                const sparkYears = allYearsAsc.filter((y) => y >= 1950);
+                const sparkData = sparkYears.map((y) => {
+                    const d = appData.datos_regionales.find((r) => r.Year == y);
+                    return d ? d.World : null;
+                });
+                if (charts.heroSpark) {
+                    charts.heroSpark.data.labels = sparkYears;
+                    charts.heroSpark.data.datasets[0].data = sparkData;
+                    charts.heroSpark.update();
+                } else {
+                    charts.heroSpark = new Chart(
+                        document.getElementById("heroSpark").getContext("2d"),
+                        {
+                            type: "line",
+                            data: {
+                                labels: sparkYears,
+                                datasets: [
+                                    {
+                                        data: sparkData,
+                                        borderColor: "#0f6f63",
+                                        backgroundColor: "rgba(15,111,99,0.08)",
+                                        fill: true,
+                                        tension: 0.3,
+                                        pointRadius: 0,
+                                        borderWidth: 2,
+                                    },
+                                ],
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                                scales: { x: { display: false }, y: { display: false } },
+                            },
+                        },
+                    );
+                }
+            }
+
+            // ==================================================
+            // PANORAMA CONTINENTAL: KPIs + BARRAS
+            // ==================================================
+            function updateContinentalPanel() {
+                const year = state.year;
+                const dataYear = appData.datos_regionales.find((d) => d.Year == year);
+                const worldAvg = dataYear ? dataYear.World : 0;
+
+                document
+                    .querySelectorAll(".lbl-year")
+                    .forEach((e) => (e.innerText = `(${year})`));
+                ["lbl-year-1", "lbl-year-2", "lbl-year-3"].forEach(
+                    (id) => (document.getElementById(id).innerText = `Año ${year}`),
+                );
+                document.getElementById("kpi-world").innerText = worldAvg
+                    ? `${worldAvg.toFixed(1)} años`
+                    : "--";
+
+                let maxV = 0,
+                    maxR = "";
+                const barData = REGIONS.map((r) => {
+                    const val = dataYear ? dataYear[r] : 0;
+                    if (val > maxV) {
+                        maxV = val;
+                        maxR = r;
+                    }
+                    return val;
+                });
+                document.getElementById("kpi-max-name").innerText = maxR
+                    ? `Líder: ${maxR}`
+                    : "Continente líder";
+                document.getElementById("kpi-max-val").innerText = maxV
+                    ? `${maxV.toFixed(1)} años`
+                    : "--";
+
+                const barColors = REGIONS.map((r) => {
+                    const active =
+                        state.continent === "Todos" || state.continent === r;
+                    return active ? REGION_COLORS[r] : REGION_COLORS[r] + "35";
+                });
+                if (charts.bar) {
+                    charts.bar.data.datasets[0].data = barData;
+                    charts.bar.data.datasets[0].backgroundColor = barColors;
+                    charts.bar.update();
+                } else {
+                    charts.bar = new Chart(
+                        document.getElementById("barChart").getContext("2d"),
+                        {
+                            type: "bar",
+                            data: {
+                                labels: REGIONS,
+                                datasets: [
+                                    {
+                                        data: barData,
+                                        backgroundColor: barColors,
+                                        borderRadius: 6,
+                                        maxBarThickness: 46,
+                                    },
+                                ],
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { display: false } },
+                                scales: {
+                                    y: { grid: { color: "#eceae1" } },
+                                    x: { grid: { display: false } },
+                                },
+                            },
+                        },
+                    );
+                }
+
+                // País líder / rezagado del año (respeta el filtro de continente)
+                let yearCountryData = appData.mapa_por_ano[year] || [];
+                if (state.continent !== "Todos") {
+                    yearCountryData = yearCountryData.filter(
+                        (c) => c.Continente === state.continent,
+                    );
+                }
+                document.querySelector(
+                    '[id="kpi-top-country"]',
+                ).previousElementSibling.innerText =
+                    state.continent === "Todos"
+                        ? "País con mayor esperanza"
+                        : `Mayor esperanza · ${state.continent}`;
+                document.querySelector(
+                    '[id="kpi-bottom-country"]',
+                ).previousElementSibling.innerText =
+                    state.continent === "Todos"
+                        ? "País con menor esperanza"
+                        : `Menor esperanza · ${state.continent}`;
+
+                if (yearCountryData.length) {
+                    let top = yearCountryData[0],
+                        bottom = yearCountryData[0];
+                    yearCountryData.forEach((c) => {
+                        if (c.Life_Expectancy > top.Life_Expectancy) top = c;
+                        if (c.Life_Expectancy < bottom.Life_Expectancy) bottom = c;
+                    });
+                    document.getElementById("kpi-top-country").innerText =
+                        `${flagEmoji(top.ISO2)} ${top.Entity}`;
+                    document.getElementById("kpi-top-country-val").innerText =
+                        `${top.Life_Expectancy.toFixed(1)} años`;
+                    document.getElementById("kpi-bottom-country").innerText =
+                        `${flagEmoji(bottom.ISO2)} ${bottom.Entity}`;
+                    document.getElementById("kpi-bottom-country-val").innerText =
+                        `${bottom.Life_Expectancy.toFixed(1)} años`;
+                } else {
+                    document.getElementById("kpi-top-country").innerText = "N/D";
+                    document.getElementById("kpi-top-country-val").innerText = "--";
+                    document.getElementById("kpi-bottom-country").innerText = "N/D";
+                    document.getElementById("kpi-bottom-country-val").innerText = "--";
+                }
+            }
+
+            function updateContinentTrendChart() {
+                const [rMin, rMax] = state.trendRange;
+                const years = allYearsAsc.filter((y) => y >= rMin && y <= rMax);
+                const datasets = REGIONS.map((r) => ({
+                    label: r,
+                    data: years.map((y) => {
+                        const d = appData.datos_regionales.find((row) => row.Year == y);
+                        return d ? d[r] : null;
+                    }),
+                    borderColor: REGION_COLORS[r],
+                    backgroundColor: REGION_COLORS[r],
+                    tension: 0.15,
+                    pointRadius: 0,
+                    borderWidth: 2,
+                }));
+
+                if (charts.continentLine) {
+                    charts.continentLine.data.labels = years;
+                    charts.continentLine.data.datasets = datasets;
+                    charts.continentLine.update();
+                } else {
+                    charts.continentLine = new Chart(
+                        document.getElementById("continentLineChart").getContext("2d"),
+                        {
+                            type: "line",
+                            data: { labels: years, datasets },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                interaction: { mode: "index", intersect: false },
+                                plugins: {
+                                    legend: {
+                                        position: "bottom",
+                                        labels: { boxWidth: 10, usePointStyle: true },
+                                    },
+                                },
+                                scales: {
+                                    y: { grid: { color: "#eceae1" } },
+                                    x: { grid: { display: false } },
+                                },
+                            },
+                        },
+                    );
+                }
+            }
+
+            // ==================================================
+            // EXPLORADOR DE PAÍSES: MAPA (respeta el filtro de continente)
+            // ==================================================
+            function updateMap() {
+                const year = state.year;
+                const dataYear = appData.datos_regionales.find((d) => d.Year == year);
+                const worldAvg = dataYear ? dataYear.World : 0;
+                document.getElementById("kpi-world-2").innerText = worldAvg
+                    ? `${worldAvg.toFixed(1)} años`
+                    : "--";
+                document.getElementById("mapContinentLbl").innerText = state.continent;
+
+                let yearCountryData = appData.mapa_por_ano[year] || [];
+                if (state.continent !== "Todos") {
+                    yearCountryData = yearCountryData.filter(
+                        (c) => c.Continente === state.continent,
+                    );
+                }
+
+                Plotly.react(
+                    "mapDiv",
+                    [
+                        {
+                            type: "choropleth",
+                            locationmode: "ISO-3",
+                            locations: yearCountryData.map((d) => d.Code),
+                            z: yearCountryData.map((d) => d.Life_Expectancy),
+                            text: yearCountryData.map(
+                                (d) => `${d.Entity}: ${d.Life_Expectancy.toFixed(1)} años`,
+                            ),
+                            hoverinfo: "text",
+                            colorscale: [
+                                [0, "#f6e9e0"],
+                                [0.5, "#7fb3ab"],
+                                [1, "#0a4b43"],
+                            ],
+                            colorbar: { title: "Años", len: 0.8 },
+                            zmin: 35,
+                            zmax: 85,
+                            marker: { line: { color: "#f5f4ef", width: 0.5 } },
+                        },
+                    ],
+                    {
+                        geo: {
+                            projection: { type: "robinson" },
+                            showframe: false,
+                            showcoastlines: false,
+                            bgcolor: "rgba(0,0,0,0)",
+                        },
+                        paper_bgcolor: "rgba(0,0,0,0)",
+                        margin: { t: 0, b: 0, l: 0, r: 0 },
+                    },
+                    { responsive: true, displayModeBar: false },
+                );
+            }
+
+            function updateCompareChart() {
+                const countries = tsCompare.getValue();
+                const [rMin, rMax] = state.compareRange;
+                const years = allYearsAsc.filter((y) => y >= rMin && y <= rMax);
+                const palette = ["#0f6f63", "#2563eb", "#b5541f", "#7c3aed", "#dc2626"];
+
+                const datasets = countries.map((country, i) => ({
+                    label: country,
+                    data: years.map((y) => {
+                        const yd = appData.mapa_por_ano[y];
+                        if (!yd) return null;
+                        const rec = yd.find((c) => c.Entity === country);
+                        return rec ? rec.Life_Expectancy : null;
+                    }),
+                    borderColor: palette[i % palette.length],
+                    backgroundColor: palette[i % palette.length],
+                    tension: 0.15,
+                    pointRadius: 0,
+                    borderWidth: 2,
+                    spanGaps: true,
+                }));
+
+                datasets.push({
+                    label: "Promedio mundial",
+                    data: years.map((y) => {
+                        const d = appData.datos_regionales.find((r) => r.Year == y);
+                        return d ? d.World : null;
+                    }),
+                    borderColor: "#9ca3af",
+                    borderDash: [5, 5],
+                    tension: 0.15,
+                    pointRadius: 0,
+                    borderWidth: 2,
+                });
+
+                if (charts.countryLine) {
+                    charts.countryLine.data.labels = years;
+                    charts.countryLine.data.datasets = datasets;
+                    charts.countryLine.update();
+                } else {
+                    charts.countryLine = new Chart(
+                        document.getElementById("countryLineChart").getContext("2d"),
+                        {
+                            type: "line",
+                            data: { labels: years, datasets },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                interaction: { mode: "index", intersect: false },
+                                plugins: {
+                                    legend: {
+                                        position: "bottom",
+                                        labels: { boxWidth: 10, usePointStyle: true },
+                                    },
+                                },
+                                scales: {
+                                    y: { grid: { color: "#eceae1" } },
+                                    x: { grid: { display: false } },
+                                },
+                            },
+                        },
+                    );
+                }
+            }
+
+            // ==================================================
+            // RANKING GLOBAL
+            // ==================================================
+            function renderRanking() {
+                const year = state.year;
+                const dataYear = appData.datos_regionales.find((d) => d.Year == year);
+                const worldAvg = dataYear ? dataYear.World : 0;
+                let rows = (appData.mapa_por_ano[year] || []).slice();
+
+                if (state.continent !== "Todos") {
+                    rows = rows.filter((r) => r.Continente === state.continent);
+                }
+                if (state.rankSearch) {
+                    const q = state.rankSearch.toLowerCase();
+                    rows = rows.filter((r) => r.Entity.toLowerCase().includes(q));
+                }
+                rows.sort((a, b) =>
+                    state.rankOrderDesc
+                        ? b.Life_Expectancy - a.Life_Expectancy
+                        : a.Life_Expectancy - b.Life_Expectancy,
+                );
+                const limited = rows.slice(0, state.rankLimit);
+
+                const tbody = document.getElementById("rankTableBody");
+                tbody.innerHTML = "";
+                document
+                    .getElementById("rankEmpty")
+                    .classList.toggle("hidden", limited.length > 0);
+
+                limited.forEach((r, i) => {
+                    const diff = r.Life_Expectancy - worldAvg;
+                    const tr = document.createElement("tr");
+                    tr.className = "rank-row border-b hairline";
+                    tr.innerHTML = `
+                        <td class="py-2 pr-2 text-slate-400 num-tabular">${i + 1}</td>
+                        <td class="py-2 pr-2 font-medium">${flagEmoji(r.ISO2)} ${r.Entity}</td>
+                        <td class="py-2 pr-2 text-slate-500">${r.Continente}</td>
+                        <td class="py-2 pr-2 text-right font-semibold num-tabular">${r.Life_Expectancy.toFixed(1)}</td>
+                        <td class="py-2 pl-2 num-tabular ${diff >= 0 ? "text-emerald-700" : "text-orange-700"}">
+                            ${diff >= 0 ? "▲" : "▼"} ${Math.abs(diff).toFixed(1)}
+                        </td>`;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            document.getElementById("rankSearch").addEventListener("input", (e) => {
+                state.rankSearch = e.target.value;
+                renderRanking();
+            });
+            document.getElementById("rankLimit").addEventListener("change", (e) => {
+                state.rankLimit = Number(e.target.value);
+                renderRanking();
+            });
+            document.getElementById("rankOrderBtn").addEventListener("click", () => {
+                state.rankOrderDesc = !state.rankOrderDesc;
+                document.getElementById("rankOrderBtn").innerHTML = state.rankOrderDesc
+                    ? "▼ Mayor a menor"
+                    : "▲ Menor a mayor";
+                document
+                    .querySelector("#th-value .sort-arrow")
+                    .classList.toggle("active", true);
+                renderRanking();
+            });
+
+            // ==================================================
+            // ORQUESTADOR
+            // ==================================================
+            function updateDashboard() {
+                renderHero();
+                updateContinentalPanel();
+                updateMap();
+                renderRanking();
+            }
+
+            yearSlider.addEventListener("input", (e) => {
+                state.year = Number(e.target.value);
+                yearInput.value = e.target.value;
+                updateDashboard();
+            });
+            yearInput.addEventListener("change", (e) => setYear(e.target.value));
+            yearInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") setYear(e.target.value);
+            });
+
+            updateContinentTrendChart();
+            updateCompareChart();
+            updateDashboard();
+        </script>
+    </body>
+</html>
